@@ -1,18 +1,22 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Entry for Starlight Cartographer (Node 22, standard library only).
+//
+// The game itself lives in this directory's game/ folder as plain static
+// files that a desktop browser can load offline from game/index.html.
+// Starlight Cartographer is a browser space-exploration game: the player
+// pilots a ship through the Meridian system, charting six planets and
+// recovering ten resource caches scattered among them. Flight burns fuel,
+// so the player has to watch the gauge and dock at stations to resupply
+// before continuing the survey.
+//
+// This file is only the hand-in step. It copies game/ and screenshots/
+// from beside itself into the output directory, then writes dossier.json
+// there with the vendored make.fun library — the summary the judge reads.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +47,9 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  const dossierPath = join(out, 'dossier.json');
+  const dossierSize = statSync(dossierPath).size;
+  console.log(`Starlight Cartographer: dossier.json written (${dossierSize} bytes)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
